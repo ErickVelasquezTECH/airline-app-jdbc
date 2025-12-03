@@ -68,6 +68,7 @@ public class Airline {
                 for (Passenger passenger : flight.getPassengers()) {
                     if (passenger.getNif().equals(nif)) {
                         passenger.setSeat(seatNumber);
+                        System.out.println("Asiento asignado");
                     } else {
                         System.out.println("ERROR");
                     }
