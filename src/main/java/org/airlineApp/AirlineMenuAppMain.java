@@ -1,19 +1,21 @@
 package org.airlineApp;
 
-import org.airlineApp.apps.AirlineApp1;
 import org.airlineApp.apps.AirlineMenuApp;
-import org.airlineApp.readers.AirlineReader;
-import org.airlineApp.readers.FlightReader;
-import org.airlineApp.readers.PassengerReader;
+import org.airlineApp.readers.random.RandomPassengerReader;
+import org.airlineApp.readers.scanner.ScannerAirlineReader;
+import org.airlineApp.readers.scanner.ScannerFlightReader;
+import org.airlineApp.readers.scanner.ScannerPassengerReader;
 
+import java.util.Random;
 import java.util.Scanner;
 
 public class AirlineMenuAppMain {
     public static void main(String[] args) {
         var scanner = new Scanner(System.in);
-        var passengerReader = new PassengerReader(scanner);
-        var flightReader = new FlightReader(scanner, passengerReader);
-        var airlineReader = new AirlineReader(scanner, flightReader);
+        var random = new Random();
+        var RandomPassengerReader = new RandomPassengerReader(random);
+        var flightReader = new ScannerFlightReader(scanner, RandomPassengerReader);
+        var airlineReader = new ScannerAirlineReader(scanner, flightReader);
         var airlineApp =new AirlineMenuApp(scanner, airlineReader);
 
         airlineApp.run();

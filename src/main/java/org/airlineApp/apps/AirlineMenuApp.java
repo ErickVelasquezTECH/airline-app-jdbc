@@ -5,17 +5,17 @@ import lombok.Data;
 import org.airlineApp.model.Airline;
 import org.airlineApp.model.Flight;
 import org.airlineApp.model.Passenger;
-import org.airlineApp.readers.AirlineReader;
+import org.airlineApp.readers.scanner.ScannerAirlineReader;
 import java.util.Scanner;
 @Data
 @AllArgsConstructor
 
 public class AirlineMenuApp {
     private final Scanner scanner;
-    private final AirlineReader airlineReader;
+    private final ScannerAirlineReader scannerAirlineReader;
 
     public void run(){
-        Airline airline=airlineReader.read();
+        Airline airline= scannerAirlineReader.read();
         menu(airline);
 
     }

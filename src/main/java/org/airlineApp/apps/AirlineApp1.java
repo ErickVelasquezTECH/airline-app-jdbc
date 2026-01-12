@@ -6,18 +6,21 @@ import org.airlineApp.model.Airline;
 import org.airlineApp.model.Flight;
 import org.airlineApp.model.Passenger;
 import org.airlineApp.readers.AirlineReader;
+import org.airlineApp.readers.scanner.ScannerAirlineReader;
 
 import java.util.Scanner;
 @Data
 @AllArgsConstructor
-public class AirlineApp1 {
+public class AirlineApp1 implements App {
     private final Scanner scanner;
     private final AirlineReader airlineReader;
 
+    @Override
     public void run() {
         Airline airline = airlineReader.read();
+        System.out.println(airline.toString());
 
-        System.out.println("INTRODUCE EL NUMERO DE VUELO");
+        /* System.out.println("INTRODUCE EL NUMERO DE VUELO");
         int numberFlight = scanner.nextInt();
         scanner.nextLine();
 
@@ -41,7 +44,7 @@ public class AirlineApp1 {
             }
         } else {
             System.out.println("ERROR EL VUELVO NO EXISTE");
-        }
+        }*/
     }
 
 
