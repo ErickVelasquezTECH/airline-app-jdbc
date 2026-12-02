@@ -13,7 +13,8 @@ public class Airline {
 
 
     public void showFlights() {
-        System.out.println("NOMBRE DE LA AEROLINEA: " + name + " VUELOS: ");
+        System.out.println("NOMBRE DE LA AEROLINEA: " + name );
+        System.out.println("VUELOS: ");
         for (Flight flight : flights) {
             flight.showInfo();
             System.out.println("-----------------------");

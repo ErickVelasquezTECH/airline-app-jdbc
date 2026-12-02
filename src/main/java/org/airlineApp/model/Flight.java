@@ -17,7 +17,11 @@ public class Flight {
 
 
     public void showInfo() {
-        System.out.print("NUMERO DE VUELO: " + numberFlight + " ORIGEN: " + origin + "DESTINO: " + destination + " PUERTA DE EMBARQUE: " + boardingGate + " PASAJEROS: ");
+        System.out.println("- NUMERO DE VUELO: " + numberFlight + " ORIGEN: " + origin + "DESTINO: " + destination + " PUERTA DE EMBARQUE: " + boardingGate + " PASAJEROS: ");
+        System.out.println("- ORIGEN: "+origin);
+        System.out.println("- DESTINO: "+destination);
+        System.out.println("- PUERTA DE EMBARQUE: "+boardingGate);
+        System.out.println("- PASAJEROS: ");
         for (Passenger passenger : passengers) {
             System.out.println(passenger);
         }
