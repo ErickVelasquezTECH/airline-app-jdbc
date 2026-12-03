@@ -60,4 +60,3 @@ INSERT INTO flight_passenger
 VALUES (1, 1, 10),
        (1, 2, 11),
        (2, 1, 5);
-1, 5);
