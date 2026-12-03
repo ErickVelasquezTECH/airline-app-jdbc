@@ -1,116 +1,112 @@
 package org.airlineApp.apps;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
 import org.airlineApp.model.Airline;
 import org.airlineApp.model.Flight;
-import org.airlineApp.model.Passenger;
-import org.airlineApp.readers.scanner.ScannerAirlineReader;
+import org.airlineApp.readers.AirlineReader;
+
 import java.util.Scanner;
-@Data
+
 @AllArgsConstructor
-
-public class AirlineMenuApp {
+public class AirlineMenuApp implements App {
     private final Scanner scanner;
-    private final ScannerAirlineReader scannerAirlineReader;
+    private final AirlineReader airlineReader;
 
-    public void run(){
-        Airline airline= scannerAirlineReader.read();
-        menu(airline);
+    @Override
+    public void run() {
+        Airline airline = airlineReader.read();
 
-    }
-
-    private void menu(Airline airline) {
-        int opt;
-        do {
-            opt = chooseOption();
-            if (opt==1){
-                airline.showFlights();
-            } else if (opt==2){
-                showFlightByOrigin(airline);
-            } else if (opt==3){
-                showFlightByNif(airline);
-            } else if (opt==4) {
-                showPassengerSeat(airline);
-            } else if (opt == 5) {
-                assignPassengerSeat(airline);
+        while (true) {
+            switch (chooseOption()) {
+                case 1 -> airline.showFlights();
+                case 2 -> showFlightsByOrigin(airline);
+                case 3 -> showFlightsByNif(airline);
+                case 4 -> showPassengerSeat(airline);
+                case 5 -> assignPassengerSeat(airline);
+                case 6 -> {
+                    return;
+                }
+                default -> System.out.println("Elige una opción del 1 al 6.");
             }
-        }while (opt!=6);
-    }
-
-    private void assignPassengerSeat(Airline airline) {
-        int flightNumber = askFlightNumber();
-        String nif = askNif();
-
-        System.out.println("Introduce un asiento");
-        int seat=scanner.nextInt();
-        scanner.nextLine();
-
-        Flight flight= airline.findFlight(flightNumber);
-        if (flight!=null){
-            Passenger passenger=flight.findPassenger(nif);
-            if (passenger!=null){
-                airline.updateSeatNumber(flightNumber, nif, seat);
-                System.out.println("Asiento asignado");
-            }else {
-                System.out.println("El pasajero no está registrado en el vuelo");
-            }
-        } else {
-            System.out.println("El vuelo no existe");
         }
     }
 
-    private String askNif() {
-        System.out.println("Introduce un nif");
-        String nif= scanner.nextLine();
-        return nif;
+    private void showFlightsByOrigin(Airline airline) {
+        System.out.println("Dime el origen");
+        airline.showFlightsFromOrigin(scanner.nextLine().strip());
     }
 
-    private int askFlightNumber() {
-        System.out.println("Introduce el nº vuelo");
-        int flightNumber=scanner.nextInt();
-        scanner.nextLine();
-        return flightNumber;
+    private void showFlightsByNif(Airline airline) {
+        airline.showPassengerFlights(askNif());
     }
 
     private void showPassengerSeat(Airline airline) {
-        int flightNumber = askFlightNumber();
+        Flight flight = askFlight(airline);
+        if (flight == null) {
+            return;
+        }
+
+        Integer seat = flight.getPassengerSeat(askNif());
+        if (seat == null) {
+            System.out.println("El pasajero no está registrado en el vuelo");
+            return;
+        }
+        System.out.println("El asiento asignado es: " + seat);
+    }
+
+    private void assignPassengerSeat(Airline airline) {
+        Flight flight = askFlight(airline);
+        if (flight == null) {
+            return;
+        }
+
         String nif = askNif();
-        Flight flight= airline.findFlight(flightNumber);
-        if (flight!=null){
-            Passenger passenger=flight.findPassenger(nif);
-            if (passenger!=null){
-                int seat= airline.getPassengerSeat(flightNumber, nif);
-                System.out.println("El asiento asignado es: "+seat);
-            }else {
-                System.out.println("El pasajero no está registrado en el vuelo");
-            }
+        if (!flight.hasPassenger(nif)) {
+            System.out.println("El pasajero no está registrado en el vuelo");
+            return;
+        }
+
+        int seat = readInt("Introduce un asiento");
+        if (flight.updateSeatNumber(nif, seat)) {
+            System.out.println("Asiento asignado");
         } else {
-            System.out.println("El vuelo no existe");
+            System.out.println("El asiento debe ser positivo y estar libre");
         }
     }
 
-    private void showFlightByNif(Airline airline) {
-        String nif = askNif();
-        airline.showPassengerFlights(nif);
+    private Flight askFlight(Airline airline) {
+        int flightNumber = readInt("Introduce el número de vuelo");
+        Flight flight = airline.findFlight(flightNumber);
+        if (flight == null) {
+            System.out.println("El vuelo no existe");
+        }
+        return flight;
     }
 
-    private void showFlightByOrigin(Airline airline) {
-        System.out.println("Dime el origen");
-        String origin=scanner.nextLine();
-        airline.showFlightsFromOrigin(origin);
+    private String askNif() {
+        System.out.println("Introduce un NIF");
+        return scanner.nextLine().strip();
     }
 
     private int chooseOption() {
-        int opt;
-        System.out.println("1. Mostrar todos los vuelos");
-        System.out.println("2. Mostrar vuelos de origen");
-        System.out.println("3. Mostrar vuelos de pasajero");
-        System.out.println("4. Mostrar asiento del pasajero");
-        System.out.println("5. Cambiar de asiento a pasajero");
-        opt=scanner.nextInt();
-        scanner.nextLine();
-        return opt;
+        System.out.println("""
+                1. Mostrar todos los vuelos
+                2. Mostrar vuelos por origen
+                3. Mostrar vuelos por NIF del pasajero
+                4. Mostrar asiento del pasajero
+                5. Cambiar asiento del pasajero
+                6. Salir""");
+        return readInt("Elige una opción");
     }
 
+    private int readInt(String prompt) {
+        while (true) {
+            System.out.println(prompt);
+            try {
+                return Integer.parseInt(scanner.nextLine().strip());
+            } catch (NumberFormatException ignored) {
+                System.out.println("Introduce un número entero.");
+            }
+        }
+    }
 }

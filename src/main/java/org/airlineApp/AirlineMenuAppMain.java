@@ -1,12 +1,10 @@
 package org.airlineApp;
 
 import org.airlineApp.apps.AirlineMenuApp;
-import org.airlineApp.readers.random.RandomPassengerReader;
 import org.airlineApp.readers.scanner.ScannerAirlineReader;
 import org.airlineApp.readers.scanner.ScannerFlightReader;
 import org.airlineApp.readers.scanner.ScannerPassengerReader;
 
-import java.util.Random;
 import java.util.Scanner;
 
 public class AirlineMenuAppMain {
