@@ -4,6 +4,7 @@ package org.airlineApp.dao;
 import org.airlineApp.model.Passenger;
 
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class JdbcPassengerDao implements PassengerDao {
@@ -26,23 +27,24 @@ public class JdbcPassengerDao implements PassengerDao {
         try (
                 Connection con = DriverManager.getConnection(bdatos, usuario, contrasena);
                 PreparedStatement ps = con.prepareStatement(sql);
-                ResultSet rs=ps.executeQuery();
+                ResultSet rs = ps.executeQuery();
         ) {
             ps.setLong(1, id);
-            Passenger passenger=null;
-            while (rs.next()){
-                passenger=tablaObject(rs);
+            Passenger passenger = null;
+            while (rs.next()) {
+                passenger = tablaObject(rs);
             }
             return passenger;
 
         } catch (Exception e) {
-            throw new RuntimeException("Error en la base de datos al buscar por ID",e);
+            throw new RuntimeException("Error en la base de datos al buscar por ID", e);
         }
 
 
     }
+
     private Passenger tablaObject(ResultSet rs) throws SQLException {
-        return  new Passenger(
+        return new Passenger(
                 rs.getLong("id"),
                 rs.getString("nif"),
                 rs.getString("name"),
@@ -52,10 +54,22 @@ public class JdbcPassengerDao implements PassengerDao {
     }
 
 
-
     @Override
     public List<Passenger> buscarTodos() {
-
+        String sql = "SELECT id, nif, name, surname FROM passenger";
+        List<Passenger> passengers=new ArrayList<>();
+        try (
+                Connection con = DriverManager.getConnection(bdatos, usuario, contrasena);
+                PreparedStatement ps = con.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery();
+        ) {
+            while (rs.next()){
+                passengers.add(tablaObject(rs));
+            }
+            return passengers;
+        } catch (Exception e) {
+            throw new RuntimeException("Error en la base de datos al listar", e);
+        }
     }
 
     @Override
