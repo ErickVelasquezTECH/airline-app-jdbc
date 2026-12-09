@@ -57,13 +57,13 @@ public class JdbcPassengerDao implements PassengerDao {
     @Override
     public List<Passenger> buscarTodos() {
         String sql = "SELECT id, nif, name, surname FROM passenger";
-        List<Passenger> passengers=new ArrayList<>();
+        List<Passenger> passengers = new ArrayList<>();
         try (
                 Connection con = DriverManager.getConnection(bdatos, usuario, contrasena);
                 PreparedStatement ps = con.prepareStatement(sql);
                 ResultSet rs = ps.executeQuery();
         ) {
-            while (rs.next()){
+            while (rs.next()) {
                 passengers.add(tablaObject(rs));
             }
             return passengers;
@@ -74,16 +74,58 @@ public class JdbcPassengerDao implements PassengerDao {
 
     @Override
     public Long guardar(Passenger passenger) {
-        return 0L;
+        String sql = "INSERT INTO passenger(nif, name, surname) VALUES (?,?,?)";
+        try (
+                Connection con = DriverManager.getConnection(bdatos, usuario, contrasena);
+                PreparedStatement ps = con.prepareStatement(sql);
+        ) {
+            ps.setString(1, passenger.getNif());
+            ps.setString(2, passenger.getName());
+            ps.setString(3, passenger.getSurname());
+            ps.executeUpdate();
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getLong(1);
+                }
+                throw new RuntimeException("No se devolvi la clave generada");
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error en la base de datos al guardar", e);
+        }
     }
 
     @Override
     public void actualizar(Passenger passenger) {
+        String sql = "UPDATE passenger SET nif=?, name=?, surname=? WHERE id=?";
+        try (
+                Connection con = DriverManager.getConnection(bdatos, usuario, contrasena);
+                PreparedStatement ps = con.prepareStatement(sql)
+        ) {
+            ps.setString(1, passenger.getNif());
+            ps.setString(2, passenger.getName());
+            ps.setString(3, passenger.getSurname());
+            ps.setLong(4, passenger.getId());
+            ps.executeUpdate();
+        } catch (Exception e) {
+            throw new RuntimeException("Error al actualizar en la base de datos", e);
+        }
 
     }
 
     @Override
     public void eliminarPorId(Long id) {
+        String sql = "DELETE FROM passenger WHERE id=?";
+        try (
+                Connection con = DriverManager.getConnection(bdatos, usuario, contrasena);
+                PreparedStatement ps = con.prepareStatement(sql)
+        ) {
+            ps.setLong(1, id);
+            ps.executeUpdate();
+        } catch (Exception e) {
+            throw new RuntimeException("Error en la base de datos al eliminar", e);
+        }
 
     }
 }

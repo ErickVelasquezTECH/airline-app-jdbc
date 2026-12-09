@@ -11,7 +11,4 @@ public class Passenger {
     private String name;
     private String surname;
 
-    public Passenger(String nif, String name, String surname) {
-        this(null, nif, name, surname);
-    }
 }
