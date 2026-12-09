@@ -52,9 +52,25 @@ public class JdbcFlightDao implements FlightDao {
         );
     }
 
-
     @Override
-    public List<Flight> buscarTodosVuelos(Long airlineID) {
+    public List<Flight> buscarTodosVuelos() {
+        String sql = "SELECT * FROM flight";
+        List<Flight> flights = new ArrayList<>();
+        try (
+                Connection con = DriverManager.getConnection(bdatos, usuario, contrasena);
+                PreparedStatement ps = con.prepareStatement(sql);
+        ) {
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                flights.add(tablaObject(rs));
+            }
+            return flights;
+        } catch (Exception e) {
+            throw new RuntimeException("Error en la base de datos al listar", e);
+        }
+    }
+    @Override
+    public List<Flight> buscarTodosVuelosbyIDAirline(Long airlineID) {
         String sql = "SELECT * FROM flight WHERE airline_id=? ";
         List<Flight> flights = new ArrayList<>();
         try (

@@ -7,7 +7,8 @@ import java.util.List;
 
 public interface FlightDao {
     Flight buscarPorId(Long id);
-    List<Flight> buscarTodosVuelos(Long airlineID);
+    List<Flight> buscarTodosVuelos();
+    List<Flight> buscarTodosVuelosbyIDAirline(Long airlineID);
     Long guardar(Flight flight);
     void actualizar(Flight flight);
     void eliminarPorId(Long id);

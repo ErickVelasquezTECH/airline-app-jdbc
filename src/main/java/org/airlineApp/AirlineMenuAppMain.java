@@ -1,20 +1,24 @@
 package org.airlineApp;
 
-import org.airlineApp.apps.AirlineMenuApp;
-import org.airlineApp.readers.scanner.ScannerAirlineReader;
-import org.airlineApp.readers.scanner.ScannerFlightReader;
-import org.airlineApp.readers.scanner.ScannerPassengerReader;
+import org.airlineApp.dao.JdbcFlightDao;
+import org.airlineApp.dao.JdbcPassengerDao;
+import org.airlineApp.model.Flight;
+import org.airlineApp.model.Passenger;
 
+import java.util.List;
 import java.util.Scanner;
 
 public class AirlineMenuAppMain {
     public static void main(String[] args) {
-        var scanner = new Scanner(System.in);
-        var passengerReader = new ScannerPassengerReader(scanner);
-        var flightReader = new ScannerFlightReader(scanner, passengerReader);
-        var airlineReader = new ScannerAirlineReader(scanner, flightReader);
-        var airlineApp =new AirlineMenuApp(scanner, airlineReader);
+        String dbatos="jdbc:mysql://localhost:3306/airline";
+        String usuario="airline";
+        String contrasena="airline";
 
-        airlineApp.run();
+        List<Passenger> passengers=new JdbcPassengerDao(dbatos, usuario, contrasena).buscarTodosByIDFlight(2L);
+
+        passengers.forEach(
+                System.out::println
+        );
+
     }
 }

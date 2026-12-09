@@ -73,6 +73,29 @@ public class JdbcPassengerDao implements PassengerDao {
     }
 
     @Override
+    public List<Passenger> buscarTodosByIDFlight(Long flightID) {
+        String sql = "SELECT * FROM passenger INNER JOIN flight_passenger" +
+                " ON passenger_id = passenger.id WHERE flight_id = ?";
+        List<Passenger> passengers = new ArrayList<>();
+        try (
+                Connection con = DriverManager.getConnection(bdatos, usuario, contrasena);
+                PreparedStatement ps = con.prepareStatement(sql);
+        ) {
+            ps.setLong(1, flightID);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                passengers.add(tablaObject(rs));
+            }
+            return passengers;
+        } catch (Exception e) {
+            throw new RuntimeException("Error en la base de datos al listar", e);
+        }
+    }
+
+
+
+
+    @Override
     public Long guardar(Passenger passenger) {
         String sql = "INSERT INTO passenger(nif, name, surname) VALUES (?,?,?)";
         try (
